@@ -39,7 +39,7 @@ iPhone / browser (PWA)
 
 **Nullable scores.** The four measures are presented first and are quick, but none is enforced: a thought on its own is still worth keeping. Analysis treats missing values as missing.
 
-**`extra jsonb`** on check-ins and periods leaves room to record new things without a migration while the vocabulary is still evolving. Promote fields to real columns once they settle.
+**`extra jsonb`** on check-ins and periods leaves room to record new things without a migration while the vocabulary is still evolving. Promote fields to real columns once they settle. In use: `pressure_reason` (optional reason for Pressure / demand) and `entry: 'note'`, which marks a **thought** — a check-in with no scales, just words and a time (`/note`, `src/screens/NoteForm.tsx`). Thoughts sit in History with check-ins, are skipped by Trends (no scale values) and are exported with `entry = thought`.
 
 **Service worker caches only the app shell.** Supabase responses are never cached by it. Personal data lives in IndexedDB (cleared on sign-out) and Postgres.
 

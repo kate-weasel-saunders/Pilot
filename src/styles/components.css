@@ -959,3 +959,24 @@ details.more[open] > summary::before {
 .update-health-since {
   font-size: var(--text-xs);
 }
+
+/* Thoughts (notes without scales) */
+.card-kind {
+  align-self: flex-start;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--hue-sky-ink);
+  background: var(--hue-sky-bg);
+  border-radius: var(--radius-pill);
+  padding: 2px var(--s-2);
+}
+
+.note-field textarea {
+  min-height: 12rem;
+}
+
+.note-form .when {
+  margin-top: var(--s-5);
+}

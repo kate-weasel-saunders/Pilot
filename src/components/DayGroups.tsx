@@ -5,6 +5,7 @@ import { useHealthByDay } from '../data/hooks';
 import { summarise } from '../lib/healthDaily';
 import { CheckInCard } from './CheckInCard';
 import { HealthTags } from './HealthTags';
+import { isNote } from '../lib/extra';
 
 /**
  * Check-ins grouped by day (input must be newest first). In History each day
@@ -56,7 +57,7 @@ export function DayGroups({
       {days.map((d) => {
         const open = defaultOpen !== toggled.has(d.date);
         const heading = formatDayHeading(d.date);
-        const count = d.items.length === 1 ? '1 check-in' : `${d.items.length} check-ins`;
+        const count = countLabel(d.items);
         const bodyId = `day-${d.date}`;
         return (
           <section key={d.date} className={open ? 'day-card open' : 'day-card'} aria-label={heading}>
@@ -80,4 +81,13 @@ export function DayGroups({
       })}
     </>
   );
+}
+
+function countLabel(items: CheckIn[]): string {
+  const notes = items.filter(isNote).length;
+  const checkIns = items.length - notes;
+  const parts = [];
+  if (checkIns) parts.push(checkIns === 1 ? '1 check-in' : `${checkIns} check-ins`);
+  if (notes) parts.push(notes === 1 ? '1 thought' : `${notes} thoughts`);
+  return parts.join(' · ');
 }

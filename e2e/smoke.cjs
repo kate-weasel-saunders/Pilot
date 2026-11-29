@@ -384,7 +384,7 @@ const step = (s) => console.log(`✓ ${s}`);
     await page.getByRole('link', { name: 'Settings' }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export check-ins (CSV)' }).click()]);
     const csv = fs.readFileSync(await download.path(), 'utf8');
-    assert.match(csv, /^id,observed_at,timezone/);
+    assert.match(csv, /^id,entry,observed_at,timezone/);
     assert.match(csv, /It went fine in the end/);
     assert.match(csv, /Holiday/);
     assert.match(csv, /Dentist \[Appointment\] \(upcoming, 120 min\)/);
@@ -488,6 +488,33 @@ const step = (s) => console.log(`✓ ${s}`);
     await selection.waitFor({ state: 'detached' });
     await page.getByRole('link', { name: 'Settings' }).click(); // Settings is in the tab bar on every screen
     step('Patterns: trends with weekday letters, tap (not drag) selects a day and tap again clears, table view');
+
+    // A thought: just words, no scales
+    await page.getByRole('link', { name: 'Today' }).click();
+    const before = serverCheckIns().length;
+    await page.getByRole('link', { name: 'Note a thought' }).click();
+    await page.getByRole('heading', { name: 'A thought' }).waitFor();
+    assert.ok(await page.getByRole('button', { name: 'Save' }).isDisabled(), 'nothing to save yet');
+    await page.getByRole('textbox', { name: 'Your thought' }).fill('I always feel better after talking it through.');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    const noteCard = page.locator('article.card-note', { hasText: 'I always feel better after talking it through.' });
+    await noteCard.getByText('Thought', { exact: true }).waitFor();
+    await waitFor(() => serverCheckIns().length === before + 1, 'thought reaches server');
+    const note = serverCheckIns().find((c) => c.thought === 'I always feel better after talking it through.');
+    assert.equal(note.extra.entry, 'note');
+    assert.deepEqual([note.mood, note.energy, note.anxiety, note.pressure], [null, null, null, null]);
+    await shot(page, '19-thought');
+    await noteCard.getByRole('button').first().click();
+    await noteCard.getByRole('link', { name: 'Edit' }).click();
+    await page.getByRole('heading', { name: 'Edit thought' }).waitFor();
+    await page.getByRole('textbox', { name: 'Your thought' }).fill('I always feel better after talking it through with Neil.');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.locator('article.card-note', { hasText: 'with Neil.' }).waitFor();
+    await waitFor(() => serverCheckIns().some((c) => c.thought?.endsWith('with Neil.')), 'edit reaches server');
+    assert.equal(serverCheckIns().length, before + 1, 'editing a thought does not duplicate');
+    await page.getByRole('link', { name: 'Settings' }).click();
+    step('note a thought: words only, shown as a Thought, edited without duplicating');
 
     // Sign out wipes the device
     await page.getByRole('button', { name: 'Sign out' }).click();

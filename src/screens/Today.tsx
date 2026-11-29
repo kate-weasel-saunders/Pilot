@@ -64,6 +64,7 @@ export function Today() {
       )}
 
       <Link to="/check-in" className="button primary checkin-cta">Check in</Link>
+      <Link to="/note" className="button wide note-cta">Note a thought</Link>
 
       <div className="section">
         <SyncNote />

@@ -10,6 +10,7 @@ import { Patterns } from './screens/Patterns';
 import { Periods } from './screens/Periods';
 import { PeriodForm } from './screens/PeriodForm';
 import { Settings } from './screens/Settings';
+import { NoteForm } from './screens/NoteForm';
 import { Calendars } from './screens/Calendars';
 import { AppleHealth } from './screens/AppleHealth';
 
@@ -22,6 +23,8 @@ function Gate() {
       {/* Full-screen flows without the tab bar */}
       <Route path="check-in" element={<CheckInForm />} />
       <Route path="check-in/:id" element={<CheckInForm />} />
+      <Route path="note" element={<NoteForm />} />
+      <Route path="note/:id" element={<NoteForm />} />
       <Route element={<Shell />}>
         <Route index element={<Today />} />
         <Route path="history" element={<History />} />

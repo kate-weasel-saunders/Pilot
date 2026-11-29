@@ -4,7 +4,7 @@ import type { CheckIn, Period } from '../data/types';
 import { formatTime, deviceTimeZone } from '../lib/time';
 import { levelLabel, MEASURES, TAG_GROUPS } from '../lib/vocabulary';
 import { relationLabel, timeLabel } from '../lib/calendar';
-import { pressureReason } from '../lib/extra';
+import { isNote, pressureReason } from '../lib/extra';
 import { wallClock } from '../lib/time';
 
 /** When a check-in was written well after the moment it describes, say so (e.g. "09:12" or "21 Nov, 09:12"). */
@@ -29,16 +29,17 @@ export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Peri
   const tags = [...c.context_tags, ...c.body_tags, ...c.need_tags];
   const inPeriods = periodsFor(c, periods);
   const otherZone = c.timezone !== deviceTimeZone();
+  const note = isNote(c);
 
   return (
-    <article className={open ? 'card open' : 'card'}>
+    <article className={[open ? 'card open' : 'card', note ? 'card-note' : ''].join(' ').trim()}>
       <button type="button" className="card-summary" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="card-time">
           {formatTime(c.local_time)}
           {pending && <span className="pending-dot" title="Waiting to sync" aria-label="Waiting to sync" />}
         </span>
         <span className="card-main">
-          <Meters c={c} />
+          {note ? <span className="card-kind">Thought</span> : <Meters c={c} />}
           {c.thought && <span className={open ? 'card-thought' : 'card-thought clamp'}>{c.thought}</span>}
           {!open && tags.length > 0 && <span className="card-tags">{tags.join(' · ')}</span>}
         </span>
@@ -112,7 +113,7 @@ export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Peri
             )}
           </dl>
           <div className="row">
-            <Link className="button" to={`/check-in/${c.id}`}>Edit</Link>
+            <Link className="button" to={note ? `/note/${c.id}` : `/check-in/${c.id}`}>Edit</Link>
             <span className="spacer" />
             <button type="button" className="button quiet danger" onClick={() => setConfirming(true)}>Delete</button>
           </div>
@@ -121,7 +122,7 @@ export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Peri
 
       <ConfirmDialog
         open={confirming}
-        title="Delete this check-in?"
+        title={note ? 'Delete this thought?' : 'Delete this check-in?'}
         body="It will be permanently removed from this device and from your account. This can’t be undone."
         confirmLabel="Delete"
         onCancel={() => setConfirming(false)}

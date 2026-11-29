@@ -400,3 +400,10 @@ dialog.confirm .row {
   font-size: 13px;
   margin: 0;
 }
+
+.button.note-cta {
+  margin-top: var(--s-3);
+  min-height: 52px;
+  border-radius: var(--radius);
+  font-weight: 650;
+}

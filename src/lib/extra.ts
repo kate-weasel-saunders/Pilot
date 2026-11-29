@@ -22,3 +22,15 @@ export function withPressureReason(extra: Record<string, unknown>, reason: strin
   else delete next.pressure_reason;
   return next;
 }
+
+/**
+ * A "thought": a quick note with no scales, stored as a check-in marked
+ * `extra.entry = 'note'` (the schema already allows a check-in without ratings).
+ */
+export function isNote(c: Pick<CheckIn, 'extra'>): boolean {
+  return c.extra?.entry === 'note';
+}
+
+export function asNote(extra: Record<string, unknown>): Record<string, unknown> {
+  return { ...extra, entry: 'note' };
+}
