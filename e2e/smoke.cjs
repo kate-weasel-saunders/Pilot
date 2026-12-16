@@ -516,6 +516,58 @@ const step = (s) => console.log(`✓ ${s}`);
     await page.getByRole('link', { name: 'Settings' }).click();
     step('note a thought: words only, shown as a Thought, edited without duplicating');
 
+    // Good Time Journal: a period with its category opens the GTJ section in Check In
+    await page.getByRole('link', { name: 'Periods' }).click();
+    await page.getByRole('link', { name: 'New period' }).click();
+    await page.getByLabel('Name').fill('Good Time Journal week');
+    await page.getByRole('button', { name: 'Good Time Journal', exact: true }).click();
+    const gtjToday = await page.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()));
+    const gtjPlus = (d, n) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    await page.getByLabel('Starts').fill(gtjPlus(gtjToday, -1));
+    await page.getByLabel('Ends (leave empty if ongoing)').fill(gtjPlus(gtjToday, 6));
+    await page.getByRole('button', { name: 'Save period' }).click();
+    await waitFor(() => [...tables.periods.values()].some((p) => p.category === 'Good Time Journal'), 'GTJ period synced');
+    await page.getByRole('link', { name: 'Today' }).click();
+    await page.getByRole('link', { name: /Weekly reflection/ }).waitFor();
+    const gtjBefore = serverCheckIns().length;
+
+    await page.getByRole('link', { name: 'Check in' }).click();
+    const gtj = page.locator('details.gtj');
+    await gtj.getByLabel('Activity').waitFor();
+    assert.equal(await gtj.getAttribute('open'), '', 'GTJ section open while a Good Time Journal period runs');
+    await shot(page, '20-check-in-gtj');
+    await gtj.getByLabel('Activity').fill('Tileset work');
+    await gtj.getByRole('radiogroup', { name: 'Engagement', exact: true }).getByRole('radio', { name: 'Absorbed' }).click();
+    await gtj.getByRole('checkbox', { name: /^Flow/ }).check();
+    await gtj.getByRole('radiogroup', { name: 'Energy from it', exact: true }).getByRole('radio', { name: 'Energising', exact: true }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    const gtjLine = 'Tileset work · Absorbed · Flow · Energising';
+    const gtjCard = page.locator('article.card', { hasText: gtjLine });
+    await gtjCard.waitFor();
+    await waitFor(() => serverCheckIns().length === gtjBefore + 1, 'GTJ check-in reaches server');
+    const gtjSaved = serverCheckIns().find((c) => c.extra?.gtj);
+    assert.deepEqual(gtjSaved.extra.gtj, { activity: 'Tileset work', engagement: 5, flow: true, energy_effect: 1 });
+    await gtjCard.getByRole('button').first().click();
+    await gtjCard.locator('dd', { hasText: gtjLine }).waitFor();
+    await gtjCard.getByRole('button').first().click();
+
+    await page.getByRole('link', { name: 'Settings' }).click();
+    const [gtjCsvDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export check-ins (CSV)' }).click()]);
+    const gtjCsv = fs.readFileSync(await gtjCsvDl.path(), 'utf8');
+    assert.match(gtjCsv.split('\r\n')[0], /,gtj_activity,gtj_engagement,gtj_engagement_label,gtj_flow,gtj_energy_effect,gtj_energy_effect_label,gtj_activities,gtj_environment,gtj_interactions,gtj_objects,gtj_users,/);
+    assert.match(gtjCsv, /,Tileset work,5,Absorbed,yes,1,Energising,/);
+
+    await page.getByRole('link', { name: 'Today' }).click();
+    await page.getByRole('link', { name: /Weekly reflection/ }).click();
+    await page.getByRole('heading', { name: 'Weekly reflection' }).waitFor();
+    await page.getByText('Which activities engaged and energised you this week?').waitFor();
+    assert.equal(await page.getByRole('textbox', { name: 'Your reflection' }).count(), 1);
+    await shot(page, '21-gtj-reflection');
+    await page.getByRole('button', { name: 'Discard' }).click();
+    await page.getByRole('link', { name: 'Settings' }).click();
+    step('Good Time Journal: period opens the GTJ section; activity, engagement, flow and energy saved, on the card and in the CSV; weekly reflection from Today');
+
     // Sign out wipes the device
     await page.getByRole('button', { name: 'Sign out' }).click();
     await page.getByRole('dialog', { name: 'Sign out?' }).getByRole('button', { name: 'Sign out' }).click();
