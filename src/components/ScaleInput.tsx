@@ -5,9 +5,21 @@ import type { Score } from '../data/types';
 /**
  * A 1–5 scale as a radio group with large targets. The mark in each segment
  * grows with intensity ("more of the named thing"). Tapping the selected
- * value again clears it, since every measure is optional.
+ * value again clears it, since every measure is optional. Two-ended
+ * scales (negative ↔ positive) grow towards both ends.
  */
-export function ScaleInput({ measure, value, onChange }: { measure: Measure; value: Score | null; onChange: (v: Score | null) => void }) {
+export function ScaleInput({
+  measure,
+  value,
+  onChange,
+  twoEnded = false,
+}: {
+  measure: Pick<Measure, 'label' | 'levels'>;
+  value: Score | null;
+  onChange: (v: Score | null) => void;
+  /** Marks grow towards both ends (e.g. draining ↔ energising) instead of left to right. */
+  twoEnded?: boolean;
+}) {
   const id = useId();
   return (
     <div className="scale" role="radiogroup" aria-labelledby={`${id}-label`}>
@@ -29,7 +41,7 @@ export function ScaleInput({ measure, value, onChange }: { measure: Measure; val
               className="scale-option"
               onClick={() => onChange(checked ? null : v)}
             >
-              <span className="scale-mark" style={{ ['--size' as string]: `${6 + i * 3}px` }} />
+              <span className="scale-mark" style={{ ['--size' as string]: `${twoEnded ? 6 + Math.abs(i - 2) * 4 : 6 + i * 3}px` }} />
             </button>
           );
         })}

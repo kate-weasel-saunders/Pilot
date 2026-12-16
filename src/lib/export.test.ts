@@ -31,6 +31,17 @@ describe('csv', () => {
   });
 });
 
+describe('Good Time Journal in exports', () => {
+  it('adds Good Time columns and marks weekly reflections', () => {
+    const gt: CheckIn = { ...c, extra: { gtj: { activity: 'Tileset', engagement: 5, flow: true, energy_effect: 2, aeiou: { users: 'Just me' } } } };
+    const [header, row] = buildCheckInsCsv([gt], []).split('\r\n');
+    expect(header).toContain('preceding,gtj_activity,gtj_engagement,gtj_engagement_label,gtj_flow,gtj_energy_effect,gtj_energy_effect_label,gtj_activities,gtj_environment,gtj_interactions,gtj_objects,gtj_users,events');
+    expect(row).toContain(',Tileset,5,Absorbed,yes,2,Very energising,,,,,Just me,');
+    const reflection = { ...c, extra: { entry: 'note', gtj_reflection: true } };
+    expect(buildCheckInsCsv([reflection], []).split('\r\n')[1]).toContain(',gtj_reflection,');
+  });
+});
+
 describe('events in exports', () => {
   it('describes attached events in the CSV', () => {
     const withEvents: CheckIn = {

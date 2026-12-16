@@ -8,6 +8,8 @@ import { deviceTimeZone, formatDayHeading, wallClock } from '../lib/time';
 import { periodStatus } from '../lib/periods';
 import { DayGroups } from '../components/DayGroups';
 import { SyncNote } from '../components/SyncNote';
+import { isGoodTimePeriod } from '../lib/goodTime';
+import { GtjBadge } from '../components/GoodTimeFields';
 
 function dayNumber(start: string, today: string) {
   return Math.round((Date.parse(today) - Date.parse(start)) / 86400000) + 1;
@@ -32,6 +34,7 @@ export function Today() {
   const now = wallClock(new Date(), deviceTimeZone());
   const todays = (checkIns ?? []).filter((c) => c.local_date === now.date);
   const active = periods.filter((p) => periodStatus(p, now.date, now.time) === 'active');
+  const goodTimeOn = active.some(isGoodTimePeriod);
   const dateLine = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
@@ -65,6 +68,11 @@ export function Today() {
 
       <Link to="/check-in" className="button primary checkin-cta">Check in</Link>
       <Link to="/note" className="button wide note-cta">Note a thought</Link>
+      {goodTimeOn && (
+        <Link to="/note?kind=gtj-reflection" className="button quiet wide gtj-cta">
+          Weekly reflection <GtjBadge />
+        </Link>
+      )}
 
       <div className="section">
         <SyncNote />

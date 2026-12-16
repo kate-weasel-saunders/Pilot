@@ -2,6 +2,7 @@ import type { CalendarSource, CheckIn, EventSeries, EventSnapshot, HealthSampleR
 import { partOfDay, weekdayOf } from './time';
 import { periodsFor } from './periods';
 import { isNote, pressureReason } from './extra';
+import { AEIOU, energyEffectLabel, engagementLabel, goodTime, isGoodTimeReflection } from './goodTime';
 
 /**
  * Exports. JSON is the full-fidelity backup (re-importable later); CSV is a
@@ -61,15 +62,24 @@ export function buildCheckInsCsv(checkIns: CheckIn[], periods: Period[]): string
   const header = [
     'id', 'entry', 'observed_at', 'timezone', 'local_date', 'local_time', 'weekday', 'part_of_day',
     'mood', 'energy', 'anxiety', 'pressure', 'pressure_reason', 'body_tags', 'context_tags', 'need_tags',
-    'thought', 'preceding', 'events', 'periods', 'created_at', 'updated_at',
+    'thought', 'preceding',
+    'gtj_activity', 'gtj_engagement', 'gtj_engagement_label', 'gtj_flow', 'gtj_energy_effect', 'gtj_energy_effect_label',
+    ...AEIOU.map((a) => `gtj_${a.key}`),
+    'events', 'periods', 'created_at', 'updated_at',
   ];
   const rows = [...checkIns]
     .sort((a, b) => a.observed_at.localeCompare(b.observed_at))
-    .map((c) => [
-      c.id, isNote(c) ? 'thought' : 'check_in', c.observed_at, c.timezone, c.local_date, c.local_time.slice(0, 5), weekdayOf(c.local_date), partOfDay(c.local_time),
+    .map((c) => {
+      const g = goodTime(c);
+      return [
+      c.id, isNote(c) ? (isGoodTimeReflection(c) ? 'gtj_reflection' : 'thought') : 'check_in', c.observed_at, c.timezone, c.local_date, c.local_time.slice(0, 5), weekdayOf(c.local_date), partOfDay(c.local_time),
       c.mood, c.energy, c.anxiety, c.pressure, pressureReason(c), c.body_tags, c.context_tags, c.need_tags,
-      c.thought, c.preceding, (c.events ?? []).map(describeEvent), periodsFor(c, periods).map((p) => p.title), c.created_at, c.updated_at,
-    ]);
+      c.thought, c.preceding,
+      g?.activity, g?.engagement, engagementLabel(g?.engagement), g ? (g.flow ? 'yes' : '') : '', g?.energy_effect, energyEffectLabel(g?.energy_effect),
+      ...AEIOU.map((a) => g?.aeiou?.[a.key]),
+      (c.events ?? []).map(describeEvent), periodsFor(c, periods).map((p) => p.title), c.created_at, c.updated_at,
+      ];
+    });
   return toCsv(header, rows);
 }
 

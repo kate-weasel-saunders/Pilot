@@ -980,3 +980,76 @@ details.more[open] > summary::before {
 .note-form .when {
   margin-top: var(--s-5);
 }
+
+/* Good Time Journal: a small lilac marker on its fields, and a quiet accent edge */
+.gtj-badge {
+  display: inline-block;
+  vertical-align: 0.1em;
+  margin-left: var(--s-1);
+  font-family: var(--font-ui);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--hue-lilac-ink);
+  background: var(--hue-lilac-bg);
+  border-radius: var(--radius-pill);
+  padding: 3px 6px 2px;
+}
+
+details.gtj > summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.gtj-body {
+  border-left: 2px solid var(--hue-lilac-bg);
+  padding-left: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.gtj-hint {
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.gtj-flow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+  margin-top: calc(-1 * var(--s-2));
+}
+
+.gtj-flow input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.gtj-aeiou > summary {
+  font-size: var(--text-sm);
+}
+
+.card-gtj {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.gtj-aeiou-list {
+  margin-top: var(--s-2);
+}
+
+.gtj-prompts {
+  border-left: 2px solid var(--hue-lilac-bg);
+  padding-left: var(--s-4);
+  margin-bottom: var(--s-4);
+  color: var(--ink-soft);
+}
+
+.gtj-cta {
+  margin-top: var(--s-2);
+}

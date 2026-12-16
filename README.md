@@ -14,6 +14,7 @@ Pilot is a single-user Progressive Web App: React + TypeScript (Vite), Supabase 
 - Periods: create, edit and delete (overlapping allowed, ongoing allowed)
 - Calendars: import Google (and, if your workplace allows publishing, Outlook/Microsoft 365) calendars via their secret ICS links. Events around each check-in are pre-ticked (starting within 12 hours, happening now, or ended within 3 hours; all-day events on the day). You can untick or add others, and give events a kind (Work, Meeting, Social, Family, Appointment, Travel, Exercise, Personal, or your own); a kind applies to every repeat of that event
 - Apple Health: an iOS Shortcut sends active time (Exercise Minutes), mindful sessions, sleep, HRV and resting heart rate (see [docs/APPLE_HEALTH.md](docs/APPLE_HEALTH.md)). Recent active periods/mindful sessions and last night's sleep appear under "Happening around this time" in Check In
+- Good Time Journal (from *Designing Your Life*): an optional, marked (GTJ) section in Check In for the activity, engagement (with a Flow box), energy from it (draining ↔ energising) and the AEIOU zoom-in. It opens by itself while a period with the "Good Time Journal" category is running, when Today also offers a weekly reflection with the book's prompts. All of it is in the check-ins CSV
 - Export: full JSON backup, check-ins CSV (with weekday, part of day, calendar events and periods), periods CSV
 - Installable to the iPhone Home Screen; light and dark mode
 

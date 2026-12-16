@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { db, getMeta, setMeta } from '../data/db';
 import { removeCheckIn, saveCheckIn } from '../data/actions';
 import { newId } from '../data/repo';
 import type { CheckIn } from '../data/types';
 import { deviceTimeZone, instantFromWallClock, localFields, wallClock } from '../lib/time';
 import { asNote } from '../lib/extra';
+import { asGoodTimeReflection, isGoodTimeReflection, REFLECTION_PROMPTS } from '../lib/goodTime';
+import { GtjBadge } from '../components/GoodTimeFields';
 import { WhenPicker, type WhenPreset } from '../components/WhenPicker';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
@@ -16,6 +18,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
  */
 
 const DRAFT_KEY = 'draft:new-note';
+const REFLECTION_DRAFT_KEY = 'draft:new-gtj-reflection';
 const DRAFT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const MAX = 20000;
 
@@ -37,6 +40,8 @@ function newDraft(): Draft {
 
 export function NoteForm() {
   const { id } = useParams();
+  const [search] = useSearchParams();
+  const wantsReflection = search.get('kind') === 'gtj-reflection';
   const [initial, setInitial] = useState<{ draft: Draft; existing: CheckIn | null } | 'missing' | null>(null);
 
   useEffect(() => {
@@ -51,14 +56,14 @@ export function NoteForm() {
             : 'missing',
         );
       } else {
-        const saved = await getMeta<Draft>(db, DRAFT_KEY);
+        const saved = await getMeta<Draft>(db, wantsReflection ? REFLECTION_DRAFT_KEY : DRAFT_KEY);
         if (live) setInitial({ draft: saved && Date.now() - saved.startedAt < DRAFT_MAX_AGE_MS ? saved : newDraft(), existing: null });
       }
     })();
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, wantsReflection]);
 
   if (initial === null) return null;
   if (initial === 'missing')
@@ -67,10 +72,12 @@ export function NoteForm() {
         <p className="empty">This thought no longer exists.</p>
       </main>
     );
-  return <Form key={id ?? 'new'} initial={initial.draft} existing={initial.existing} />;
+  const reflection = initial.existing ? isGoodTimeReflection(initial.existing) : wantsReflection;
+  return <Form key={`${id ?? 'new'}:${reflection}`} initial={initial.draft} existing={initial.existing} reflection={reflection} />;
 }
 
-function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null }) {
+function Form({ initial, existing, reflection }: { initial: Draft; existing: CheckIn | null; reflection: boolean }) {
+  const draftKey = reflection ? REFLECTION_DRAFT_KEY : DRAFT_KEY;
   const navigate = useNavigate();
   const [draft, setDraft] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -94,11 +101,11 @@ function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null 
       return;
     }
     const t = setTimeout(() => {
-      if (draft.text.trim()) void setMeta(db, DRAFT_KEY, draft);
-      else void db.meta.delete(DRAFT_KEY);
+      if (draft.text.trim()) void setMeta(db, draftKey, draft);
+      else void db.meta.delete(draftKey);
     }, 400);
     return () => clearTimeout(t);
-  }, [draft, isNew]);
+  }, [draft, isNew, draftKey]);
 
   const save = async () => {
     if (!canSave) return;
@@ -115,40 +122,53 @@ function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null 
       thought: draft.text.trim().slice(0, MAX),
       preceding: existing?.preceding ?? null,
       events: existing?.events ?? [],
-      extra: asNote(existing?.extra ?? {}),
+      extra: reflection ? asGoodTimeReflection(asNote(existing?.extra ?? {})) : asNote(existing?.extra ?? {}),
       created_at: existing?.created_at ?? new Date().toISOString(),
       updated_at: '',
     };
     await saveCheckIn(record);
     if (isNew) {
-      await db.meta.delete(DRAFT_KEY);
+      await db.meta.delete(draftKey);
       navigate('/', { replace: true, state: { saved: true } });
     } else navigate(-1);
   };
 
   const cancel = async () => {
-    if (isNew) await db.meta.delete(DRAFT_KEY);
+    if (isNew) await db.meta.delete(draftKey);
     navigate(-1);
   };
 
   return (
     <main className="page checkin-form note-form">
       <div className="page-head">
-        <h1>{isNew ? 'A thought' : 'Edit thought'}</h1>
+        <h1>{reflection ? (isNew ? 'Weekly reflection' : 'Edit reflection') : isNew ? 'A thought' : 'Edit thought'}</h1>
         <span className="spacer" />
         <button type="button" className="button quiet" onClick={cancel}>
           {isNew ? 'Discard' : 'Cancel'}
         </button>
       </div>
 
+      {reflection && (
+        <div className="gtj-prompts">
+          <p className="section-title">
+            Good Time Journal <GtjBadge />
+          </p>
+          <ul className="plain-list">
+            {REFLECTION_PROMPTS.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <label className="field thought-field note-field">
-        <span className="visually-hidden">Your thought</span>
+        <span className="visually-hidden">{reflection ? 'Your reflection' : 'Your thought'}</span>
         <textarea
           value={draft.text}
           rows={8}
           maxLength={MAX}
           autoFocus={isNew}
-          placeholder="A thought, a realisation, something you noticed…"
+          placeholder={reflection ? 'Looking back over this week’s check-ins…' : 'A thought, a realisation, something you noticed…'}
           onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
         />
       </label>

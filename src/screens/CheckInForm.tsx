@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { db, getMeta, setMeta } from '../data/db';
 import { removeCheckIn, saveCheckIn, saveSeriesPref, saveTag } from '../data/actions';
-import { useCalendar } from '../data/hooks';
+import { useCalendar, usePeriods } from '../data/hooks';
 import { candidatesFor, snapshotOf } from '../lib/calendar';
 import { EventPicker } from '../components/EventPicker';
 import { WhenPicker, type WhenPreset } from '../components/WhenPicker';
@@ -15,6 +15,8 @@ import { pressureReason, withPressureReason } from '../lib/extra';
 import { ScaleInput } from '../components/ScaleInput';
 import { ChipGroup } from '../components/ChipGroup';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { GoodTimeFields } from '../components/GoodTimeFields';
+import { goodTime, goodTimeActiveAt, normaliseGoodTime, withGoodTime, type GoodTime } from '../lib/goodTime';
 
 const DRAFT_KEY = 'draft:new-check-in';
 const DRAFT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -23,6 +25,8 @@ type Fields = Pick<CheckIn, 'mood' | 'energy' | 'anxiety' | 'pressure' | 'body_t
   thought: string;
   preceding: string;
   pressureReason: string;
+  /** Good Time Journal fields (optional; missing in drafts saved before they existed). */
+  gtj?: GoodTime;
 };
 
 interface Draft {
@@ -41,7 +45,7 @@ interface Draft {
 
 const emptyFields = (): Fields => ({
   mood: null, energy: null, anxiety: null, pressure: null,
-  body_tags: [], context_tags: [], need_tags: [], thought: '', preceding: '', pressureReason: '',
+  body_tags: [], context_tags: [], need_tags: [], thought: '', preceding: '', pressureReason: '', gtj: {},
 });
 
 function newDraft(): Draft {
@@ -56,6 +60,7 @@ function draftFrom(c: CheckIn): Draft {
       mood: c.mood, energy: c.energy, anxiety: c.anxiety, pressure: c.pressure,
       body_tags: c.body_tags, context_tags: c.context_tags, need_tags: c.need_tags,
       thought: c.thought ?? '', preceding: c.preceding ?? '', pressureReason: pressureReason(c) ?? '',
+      gtj: goodTime(c) ?? {},
     },
     date: c.local_date,
     time: c.local_time.slice(0, 5),
@@ -71,7 +76,8 @@ const hasContent = (f: Fields) =>
   f.body_tags.length + f.context_tags.length + f.need_tags.length > 0 ||
   f.thought.trim() !== '' ||
   (f.pressureReason ?? '').trim() !== '' ||
-  f.preceding.trim() !== '';
+  f.preceding.trim() !== '' ||
+  normaliseGoodTime(f.gtj) !== null;
 
 /** Loads the starting state (existing entry or saved draft), then renders the form. */
 export function CheckInForm() {
@@ -112,6 +118,7 @@ function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const tags = useLiveQuery(() => db.tags.toArray(), [], [] as Tag[]);
   const calendar = useCalendar();
+  const periods = usePeriods();
   // Current time, refreshed every 30 s (for the "not in the future" check).
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
@@ -130,6 +137,8 @@ function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null 
   const atDate = wallClock(at, draft.timezone).date;
   // A minute's grace so "now" picked just before saving never counts as future.
   const isFuture = at.getTime() > clock + 60_000;
+  // Open the Good Time Journal fields while a Good Time Journal period is running (or if already filled in).
+  const gtjOpen = goodTimeActiveAt(atDate, wallClock(at, draft.timezone).time, periods) || normaliseGoodTime(initial.fields.gtj) !== null;
   const candidates = candidatesFor(calendar.events, at, atDate, draft.timezone, calendar.ctx);
   const eventsByKey = new Map(calendar.events.map((e) => [e.event_key, e]));
   const selected = new Map(
@@ -197,7 +206,7 @@ function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null 
       thought: f.thought.trim() || null,
       preceding: f.preceding.trim() || null,
       events: finalEvents(new Date(local.observed_at), local.local_date),
-      extra: withPressureReason(existing?.extra ?? {}, f.pressureReason ?? ''),
+      extra: withGoodTime(withPressureReason(existing?.extra ?? {}, f.pressureReason ?? ''), f.gtj),
       created_at: existing?.created_at ?? new Date().toISOString(),
       updated_at: '',
     };
@@ -253,6 +262,8 @@ function Form({ initial, existing }: { initial: Draft; existing: CheckIn | null 
           </div>
         ))}
       </div>
+
+      <GoodTimeFields value={f.gtj ?? {}} onChange={(v) => setField('gtj', v)} open={gtjOpen} />
 
       <EventPicker
         suggested={candidates.suggested}

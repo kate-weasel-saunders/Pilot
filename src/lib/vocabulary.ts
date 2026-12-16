@@ -68,7 +68,7 @@ const DEFAULTS: Record<TagKind, string[]> = {
   event: EVENT_KINDS,
 };
 
-export const PERIOD_CATEGORIES = ['Holiday', 'Work', 'Break', 'Experiment', 'Social', 'Health', 'Other'];
+export const PERIOD_CATEGORIES = ['Holiday', 'Work', 'Break', 'Experiment', 'Social', 'Health', 'Good Time Journal', 'Other'];
 
 const norm = (s: string) => s.trim().toLocaleLowerCase();
 

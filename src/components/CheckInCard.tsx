@@ -21,6 +21,8 @@ import { periodsFor } from '../lib/periods';
 import { removeCheckIn } from '../data/actions';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Meters } from './Meters';
+import { GtjBadge } from './GoodTimeFields';
+import { AEIOU, energyEffectLabel, engagementLabel, goodTime, isGoodTimeReflection } from '../lib/goodTime';
 
 /** One observation: compact summary, tap to expand into the full record. */
 export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Period[]; pending?: boolean }) {
@@ -30,6 +32,9 @@ export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Peri
   const inPeriods = periodsFor(c, periods);
   const otherZone = c.timezone !== deviceTimeZone();
   const note = isNote(c);
+  const reflection = note && isGoodTimeReflection(c);
+  const gt = note ? null : goodTime(c);
+  const gtLine = gt ? [gt.activity, engagementLabel(gt.engagement), gt.flow ? 'Flow' : null, energyEffectLabel(gt.energy_effect)].filter(Boolean).join(' · ') : '';
 
   return (
     <article className={[open ? 'card open' : 'card', note ? 'card-note' : ''].join(' ').trim()}>
@@ -39,7 +44,12 @@ export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Peri
           {pending && <span className="pending-dot" title="Waiting to sync" aria-label="Waiting to sync" />}
         </span>
         <span className="card-main">
-          {note ? <span className="card-kind">Thought</span> : <Meters c={c} />}
+          {note ? <span className="card-kind">{reflection ? 'Good Time reflection' : 'Thought'}</span> : <Meters c={c} />}
+          {gt && !open && gtLine && (
+            <span className="card-gtj">
+              <GtjBadge /> {gtLine}
+            </span>
+          )}
           {c.thought && <span className={open ? 'card-thought' : 'card-thought clamp'}>{c.thought}</span>}
           {!open && tags.length > 0 && <span className="card-tags">{tags.join(' · ')}</span>}
         </span>
@@ -84,6 +94,25 @@ export function CheckInCard({ c, periods, pending }: { c: CheckIn; periods: Peri
                       </li>
                     ))}
                   </ul>
+                </dd>
+              </div>
+            )}
+            {gt && (
+              <div>
+                <dt>
+                  Good Time <GtjBadge />
+                </dt>
+                <dd>
+                  {gtLine}
+                  {gt.aeiou && (
+                    <ul className="plain-list gtj-aeiou-list">
+                      {AEIOU.filter((a) => gt.aeiou?.[a.key]).map((a) => (
+                        <li key={a.key}>
+                          <span className="faint">{a.label}:</span> <span className="reflective">{gt.aeiou?.[a.key]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </dd>
               </div>
             )}
