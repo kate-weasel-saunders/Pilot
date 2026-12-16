@@ -11,6 +11,7 @@ import { Periods } from './screens/Periods';
 import { PeriodForm } from './screens/PeriodForm';
 import { Settings } from './screens/Settings';
 import { NoteForm } from './screens/NoteForm';
+import { GoodTimeReview } from './screens/GoodTimeReview';
 import { Calendars } from './screens/Calendars';
 import { AppleHealth } from './screens/AppleHealth';
 
@@ -29,6 +30,7 @@ function Gate() {
         <Route index element={<Today />} />
         <Route path="history" element={<History />} />
         <Route path="patterns" element={<Patterns />} />
+        <Route path="patterns/good-time" element={<GoodTimeReview />} />
         <Route path="periods" element={<Periods />} />
         <Route path="periods/new" element={<PeriodForm />} />
         <Route path="periods/:id" element={<PeriodForm />} />

@@ -9,6 +9,7 @@ import { levelLabel, MEASURES, type Measure } from '../lib/vocabulary';
 import { formatMinutes } from '../lib/health';
 import { daysIn, healthSeries, measureSeries, periodBands, presetRange, segments, type Band, type HealthDaily, type MeasureSeries, type Range, type RangePreset } from '../lib/trends';
 import { TrendChart } from '../components/TrendChart';
+import { goodTime, isGoodTimePeriod } from '../lib/goodTime';
 
 const PRESETS: { id: Exclude<RangePreset, 'custom'>; label: string }[] = [
   { id: '7', label: '7 days' },
@@ -55,6 +56,13 @@ export function Patterns() {
       <div className="page-head">
         <h1>Patterns</h1>
       </div>
+
+      {(periods.some(isGoodTimePeriod) || (checkIns ?? []).some((c) => goodTime(c))) && (
+        <Link to="/patterns/good-time" className="gtj-review-link">
+          <span className="gtj-review-link-title">Good Time Journal review</span>
+          <span className="faint small">What engaged and energised you, by activity</span>
+        </Link>
+      )}
 
       <div className="stack trend-filters">
         <div className="chip-list" role="radiogroup" aria-label="Time range">

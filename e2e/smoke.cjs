@@ -558,6 +558,18 @@ const step = (s) => console.log(`✓ ${s}`);
     assert.match(gtjCsv.split('\r\n')[0], /,gtj_activity,gtj_engagement,gtj_engagement_label,gtj_flow,gtj_energy_effect,gtj_energy_effect_label,gtj_activities,gtj_environment,gtj_interactions,gtj_objects,gtj_users,/);
     assert.match(gtjCsv, /,Tileset work,5,Absorbed,yes,1,Energising,/);
 
+    // Review screen, from Patterns
+    await page.getByRole('link', { name: 'Patterns' }).click();
+    await page.getByRole('link', { name: /Good Time Journal review/ }).click();
+    await page.getByRole('heading', { name: 'Good Time Journal review' }).waitFor();
+    await page.getByText('1 activity logged · Flow once').waitFor();
+    const energising = page.locator('.gtj-group', { has: page.getByRole('heading', { name: 'Tended to energise you' }) });
+    await energising.getByRole('button', { name: /Tileset work/ }).waitFor();
+    await page.getByRole('button', { name: /^Tileset work, .*Absorbed, Energising, Flow$/ }).click();
+    const entry = page.getByRole('region', { name: 'Selected entry' });
+    await entry.getByText('Absorbed · Flow · Energising').waitFor();
+    await shot(page, '22-gtj-review');
+
     await page.getByRole('link', { name: 'Today' }).click();
     await page.getByRole('link', { name: /Weekly reflection/ }).click();
     await page.getByRole('heading', { name: 'Weekly reflection' }).waitFor();
@@ -566,7 +578,7 @@ const step = (s) => console.log(`✓ ${s}`);
     await shot(page, '21-gtj-reflection');
     await page.getByRole('button', { name: 'Discard' }).click();
     await page.getByRole('link', { name: 'Settings' }).click();
-    step('Good Time Journal: period opens the GTJ section; activity, engagement, flow and energy saved, on the card and in the CSV; weekly reflection from Today');
+    step('Good Time Journal: period opens the GTJ section; activity, engagement, flow and energy saved, on the card and in the CSV; review screen (map, by activity); weekly reflection from Today');
 
     // Sign out wipes the device
     await page.getByRole('button', { name: 'Sign out' }).click();

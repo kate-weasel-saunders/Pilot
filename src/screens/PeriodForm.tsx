@@ -8,6 +8,7 @@ import type { Period } from '../data/types';
 import { todayLocal } from '../lib/time';
 import { PERIOD_CATEGORIES } from '../lib/vocabulary';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { isGoodTimePeriod } from '../lib/goodTime';
 
 export function PeriodForm() {
   const { id } = useParams();
@@ -65,6 +66,12 @@ function Editor({ existing }: { existing: Period | null }) {
         <span className="spacer" />
         <button type="button" className="button quiet" onClick={() => navigate(-1)}>Cancel</button>
       </div>
+      {existing && isGoodTimePeriod(existing) && (
+        <Link className="gtj-review-link" to={`/patterns/good-time?period=${existing.id}`}>
+          <span className="gtj-review-link-title">Review this journal</span>
+          <span className="faint small">What engaged and energised you, by activity</span>
+        </Link>
+      )}
       <form className="stack" onSubmit={submit} noValidate>
         <label className="field">
           <span>Name</span>

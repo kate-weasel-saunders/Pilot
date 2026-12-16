@@ -1053,3 +1053,198 @@ details.gtj > summary {
 .gtj-cta {
   margin-top: var(--s-2);
 }
+
+/* Good Time Journal review */
+.gtj-review-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--s-5);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  border-left: 3px solid var(--hue-lilac-bg);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.gtj-review-link-title {
+  font-weight: 650;
+}
+
+.gtj-review-link-title::after {
+  content: ' →';
+  color: var(--hue-lilac-ink);
+}
+
+.gtj-today-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+.gtj-review-periods {
+  margin-bottom: var(--s-3);
+}
+
+.gtj-review-span {
+  margin: 0;
+}
+
+.gtj-review-counts {
+  font-weight: 600;
+  margin-top: var(--s-1);
+}
+
+.gtj-review-note {
+  margin-bottom: var(--s-3);
+}
+
+.gtj-map-card {
+  gap: var(--s-3);
+}
+
+.gtj-map svg {
+  display: block;
+}
+
+.gtj-map-plot {
+  fill: var(--surface-sunk);
+  opacity: 0.6;
+}
+
+.gtj-map-mid {
+  stroke: var(--rule);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.gtj-map-corner {
+  fill: var(--ink-faint);
+  font-size: 10px;
+}
+
+.gtj-map-axis {
+  fill: var(--ink-faint);
+  font-size: 11px;
+}
+
+.gtj-map-axis.strong {
+  fill: var(--ink-soft);
+  font-weight: 600;
+}
+
+.gtj-dot {
+  cursor: pointer;
+  outline: none;
+}
+
+.gtj-dot:focus-visible circle:last-child {
+  stroke: var(--focus);
+}
+
+.gtj-dot.faded {
+  opacity: 0.2;
+}
+
+.gtj-map-legend {
+  display: flex;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  margin-top: var(--s-2);
+}
+
+.gtj-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.gtj-entry {
+  border-top: var(--hairline) solid var(--rule);
+  padding-top: var(--s-3);
+}
+
+.gtj-entry-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.gtj-entry-head h3 {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-md);
+}
+
+.gtj-entry-values {
+  font-weight: 600;
+  margin: var(--s-1) 0 var(--s-2);
+}
+
+.gtj-group + .gtj-group {
+  margin-top: var(--s-4);
+}
+
+.gtj-group-title {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  font-weight: 650;
+  letter-spacing: 0;
+  margin-bottom: var(--s-2);
+}
+
+.gtj-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--s-2) var(--s-3);
+  margin-bottom: var(--s-2);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.gtj-activity.on {
+  border-color: var(--hue-lilac-ink);
+  background: var(--hue-lilac-bg);
+}
+
+.gtj-activity-name {
+  font-weight: 650;
+}
+
+.gtj-activity-meta {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.gtj-trend-day {
+  margin: 0;
+  padding-top: var(--s-2);
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.gtj-notes li,
+.gtj-reflections li {
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.gtj-reflections p {
+  margin: var(--s-1) 0;
+  white-space: pre-wrap;
+}
+
+.gtj-reflections + .button {
+  margin-top: var(--s-3);
+}

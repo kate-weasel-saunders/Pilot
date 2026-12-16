@@ -69,9 +69,14 @@ export function Today() {
       <Link to="/check-in" className="button primary checkin-cta">Check in</Link>
       <Link to="/note" className="button wide note-cta">Note a thought</Link>
       {goodTimeOn && (
-        <Link to="/note?kind=gtj-reflection" className="button quiet wide gtj-cta">
-          Weekly reflection <GtjBadge />
-        </Link>
+        <div className="gtj-today-links">
+          <Link to="/note?kind=gtj-reflection" className="button quiet gtj-cta">
+            Weekly reflection <GtjBadge />
+          </Link>
+          <Link to="/patterns/good-time" className="button quiet gtj-cta">
+            Review so far
+          </Link>
+        </div>
       )}
 
       <div className="section">
