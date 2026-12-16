@@ -271,7 +271,7 @@ const step = (s) => console.log(`✓ ${s}`);
     await page.locator('.plain-list').getByText(/Dentist/).waitFor();
     await shot(page, '05-history-expanded');
     await page.getByRole('link', { name: 'Edit' }).click();
-    await page.getByLabel('Time').waitFor();
+    await page.getByLabel('Time', { exact: true }).waitFor();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 0, `edit screen must not scroll sideways (overflow ${overflow}px)`);
     await page.getByLabel('What’s going through your head?').fill('Can’t face this meeting. It went fine in the end.');
@@ -318,7 +318,7 @@ const step = (s) => console.log(`✓ ${s}`);
     await page.getByRole('link', { name: 'Check in' }).click();
     await page.getByLabel('What’s going through your head?').fill('Half-finished thought');
     await page.getByRole('radiogroup', { name: 'When' }).getByRole('radio', { name: 'Other time…' }).click();
-    await page.getByLabel('Time').fill('09:30'); // the browser clock is 08:00
+    await page.getByLabel('Time', { exact: true }).fill('09:30'); // the browser clock is 08:00
     await page.getByRole('alert').filter({ hasText: 'in the future' }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Save' }).isDisabled(), true, 'future times cannot be saved');
     await page.getByRole('radiogroup', { name: 'When' }).getByRole('radio', { name: 'Now' }).click();
